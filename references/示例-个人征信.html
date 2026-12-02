@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>征信复核 · 张示例（虚构）</title>
+<style>
+:root{--ink:#1a2733;--muted:#67788c;--line:#e3e9f2;--warn:#c2410c;--warnbg:#fff4ec;
+--risk:#b42318;--riskbg:#fef2f2;--ok:#0f7a5a;--okbg:#effaf5;--wait:#6b7280;--waitbg:#f3f5f9;--head:#eef4fe}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f9;color:var(--ink);font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px 14px 48px}
+.banner{background:linear-gradient(135deg,#1b4fbe,#2f7be8);color:#fff;border-radius:14px;padding:20px 22px;box-shadow:0 6px 18px rgba(29,95,208,.18)}
+.banner h1{margin:0 0 4px;font-size:21px;letter-spacing:.5px}
+.banner .file{display:inline-block;margin:8px 0 0;padding:5px 11px;border-radius:8px;background:rgba(255,255,255,.18);font-size:13px;word-break:break-all}
+.banner .meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:#dbe8ff}
+.extract{margin-top:14px;padding:10px 16px;border-radius:10px;background:#fff8e6;border-left:4px solid #e0a12d;color:#6b5426;font-size:13px}
+.card{background:#fff;border-radius:14px;margin-top:14px;padding:0 0 6px;box-shadow:0 2px 10px rgba(23,44,74,.06);overflow:hidden}
+.card>h2{display:flex;align-items:center;gap:9px;margin:0;padding:14px 18px;font-size:16px;border-bottom:1px solid var(--line)}
+.dot{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#2f7be8,#5aa0f5);flex:0 0 auto}
+.dot.g{background:linear-gradient(135deg,#0f7a5a,#37b98d)}
+.dot.o{background:linear-gradient(135deg,#c2410c,#f2933f)}
+.hint{padding:10px 18px 2px;color:var(--muted);font-size:13px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 18px}
+.summary div{background:#f6f9fe;border:1px solid #e2ecfb;border-radius:10px;padding:10px 12px}
+.summary b{display:block;font-size:19px;color:#14428f;line-height:1.3}
+.summary span{font-size:12px;color:var(--muted)}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 10px}
+.tscroll table{margin:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 10px}
+thead th{background:var(--head);color:#3c5a86;font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid #d9e5f8;white-space:nowrap}
+tbody td{padding:9px 10px;border-bottom:1px solid #eef2f8;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.total td{background:#f7faff;font-weight:700;color:#14428f}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hi{color:var(--risk);font-weight:700}
+.mid{color:var(--warn);font-weight:700}
+.ok{color:var(--ok)}
+.dim{color:#9aa7b8}
+.note{margin:0 18px 12px;padding:9px 12px;border-radius:8px;background:#fff8e6;border-left:3px solid #e0a12d;font-size:13px;color:#6b5426}
+.alerts{padding:6px 18px 12px}
+.alert{display:grid;grid-template-columns:74px 1fr;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed #e6ebf3}
+.alert:last-child{border-bottom:0}
+.chip{font-size:12px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:700}
+.chip.r{background:var(--riskbg);color:var(--risk)}
+.chip.w{background:var(--warnbg);color:var(--warn)}
+.chip.q{background:var(--waitbg);color:var(--wait)}
+.chip.g{background:var(--okbg);color:var(--ok)}
+.alert p{margin:0}
+.alert .why{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.drill{padding:0}
+.drill>summary{display:flex;align-items:center;gap:9px;padding:14px 18px;font-size:16px;cursor:pointer;list-style:none;color:#14428f;font-weight:700}
+.drill>summary::-webkit-details-marker{display:none}
+.drill>summary::after{content:"▾ 展开";margin-left:auto;font-size:12.5px;color:#5c7ba6;font-weight:400}
+.drill[open]>summary{border-bottom:1px solid var(--line)}
+.drill[open]>summary::after{content:"▴ 收起"}
+.drill .inner{padding:8px 0 4px}
+footer{margin-top:18px;padding:14px 18px;border-radius:12px;background:#eaf0f8;color:#4a5b70;font-size:12.5px}
+footer b{color:#2b4a70}
+@media(max-width:640px){.summary{grid-template-columns:repeat(2,1fr)}thead th,tbody td{padding:8px 7px;font-size:12.5px}.alert{grid-template-columns:56px 1fr}.banner h1{font-size:18px}}
+@media print{body{background:#fff}.card{box-shadow:none;border:1px solid var(--line);break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ┌──────────────────────────────────────────────────────────────┐
+       │ 报告模板 · 板块顺序固定（数据在前、清单在中、结论在后）：        │
+       │   横幅 → 关键数 → 贷款结构 → 信用卡使用率 → 新增贷款图          │
+       │   → [下钻×3] → 查询统计 → 阈值命中 → 必须人核 → 风险提示（最后）│
+       │ 真实数据替换时：标题写客户真名、证件号只留后四位、账号一律不写。│
+       │ 图片/扫描件读取时，在横幅下补一条 extract 黄条说明读取方式、   │
+       │ 哪几处经双读校验、哪几处标「存疑」（见下方注释示例）。          │
+       └──────────────────────────────────────────────────────────────┘ -->
+  <!-- <div class="extract">本份为<b>图片（截图）读取</b>。已用本机 OCR 与目视<b>双读交叉校验</b>并请客户核对；第 n 笔额度两读不一致（A / B），单列存疑。</div> -->
+
+  <div class="banner">
+    <h1>征信复核 · 张示例（虚构）</h1>
+    <div class="file">个人信用报告示例.pdf · 简版 · 电子版（文字层完整）</div>
+    <div class="meta">
+      <span>身份证 · 尾号 123X</span>
+      <span>已婚</span>
+      <span>报告时间 2026-10-21 19:20</span>
+      <span>共 9 页</span>
+      <span>报告编号 2026102100000000000000</span>
+      <span>分析时间 2026-12-02</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i class="dot g"></i>可用性与关键数</h2>
+    <div class="summary">
+      <div><b>电子版</b><span>文字层完整，逐项可核</span></div>
+      <div><b>41 天</b><span>报告时间至今 ⚠ 超过 30 天</span></div>
+      <div><b>154.1 万</b><span>总负债 · 贷款 5 笔 + 信用卡 7 张</span></div>
+      <div><b>5 次</b><span>近 6 月审批类查询（3 家机构）</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i class="dot"></i>贷款结构（未结清 5 笔 · 合计 <b>1,335,451 元</b>）</h2>
+
+    <h4 style="margin:10px 18px 0;font-size:14px;color:#104e48">按担保方式 / 放款机构</h4>
+    <div class="tscroll"><table>
+      <thead><tr><th>类别</th><th class="num">笔数</th><th class="num">发放/授信额（元）</th><th class="num">余额（元）</th><th class="num">占余额</th></tr></thead>
+      <tbody>
+        <tr><td>房屋抵押</td><td class="num dim">0</td><td class="num dim">—</td><td class="num dim">—</td><td class="num dim">—</td></tr>
+        <tr><td>车辆抵押（汽车消费贷款，推定）</td><td class="num">1</td><td class="num">308,000</td><td class="num">293,075</td><td class="num">21.9%</td></tr>
+        <tr><td><b>银行放款</b></td><td class="num">3</td><td class="num">1,757,000</td><td class="num">1,185,451</td><td class="num">88.8%</td></tr>
+        <tr><td>非银行放款 · 消费金融</td><td class="num">2</td><td class="num">170,000</td><td class="num">150,000</td><td class="num">11.2%</td></tr>
+        <tr><td>非银行放款 · 小贷公司 / 融资租赁 / 信托</td><td class="num dim">0</td><td class="num dim">—</td><td class="num dim">—</td><td class="num dim">—</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint" style="padding-top:0">简版个人征信<b>不列示担保方式</b>，只有"个人经营性贷款 / 个人汽车消费贷款 / 其他个人消费贷款"这类业务种类，车辆抵押按业务种类推定。<b>"车辆抵押 1 笔"同时也在"银行放款 3 笔"里，属交叉重叠，两行不可相加。</b></p>
+
+    <h4 style="margin:10px 18px 0;font-size:14px;color:#104e48">按使用用途</h4>
+    <div class="tscroll"><table>
+      <thead><tr><th>类别</th><th class="num">笔数</th><th class="num">发放/授信额（元）</th><th class="num">余额（元）</th><th class="num">占余额</th></tr></thead>
+      <tbody>
+        <tr><td><b>经营性贷款</b></td><td class="num">1</td><td class="num">479,000</td><td class="num mid">468,941</td><td class="num mid">35.1%</td></tr>
+        <tr><td>消费性贷款</td><td class="num">4</td><td class="num">1,448,000</td><td class="num">866,510</td><td class="num">64.9%</td></tr>
+        <tr class="total"><td>合计</td><td class="num">5</td><td class="num">1,927,000</td><td class="num">1,335,451</td><td class="num">100%</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint"><b>算式</b>：余额 423,435 + 468,941 + 293,075 + 0 + 150,000 = <b>1,335,451 元</b>；授信 970,000 + 479,000 + 308,000 + 20,000 + 150,000 = <b>1,927,000 元</b>。用途维度互斥可直接相加；<b>担保维度与用途维度不可相加</b>。第 4 笔余额为 0 但未销户，仍计入 5 笔、不占余额。</p>
+    <p class="hint" style="padding-bottom:10px">↓ 下面三栏可点开看逐笔明细。</p>
+  </div>
+
+  <div class="card">
+    <h2><i class="dot o"></i>信用卡使用率（未结清 8 个账户）</h2>
+    <div class="tscroll"><table>
+      <thead><tr><th>项目</th><th class="num">授信额度（元）</th><th class="num">已用额度（元）</th><th class="num">使用率</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr class="total"><td>信用卡使用率</td><td class="num">424,000</td><td class="num">205,709</td><td class="num mid">48.52%</td><td>7 张人民币卡</td></tr>
+        <tr><td>单卡最高</td><td class="num">135,000</td><td class="num">127,190</td><td class="num hi">94.21%</td><td>兴业银行</td></tr>
+        <tr><td>超 90% 的卡</td><td class="num">—</td><td class="num">—</td><td class="num hi">1 张</td><td>兴业 94.21%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="tscroll"><table>
+      <thead><tr><th>不计入使用率的项目</th><th class="num">金额</th><th>处理方式</th></tr></thead>
+      <tbody>
+        <tr><td>外币账户（工商银行美元账户）</td><td class="num">额度 6,693 / 已用 0</td><td>不计入额度合计与使用率</td></tr>
+        <tr><td>大额专项分期</td><td class="num">0</td><td>本报告无记载；如有则不并入使用率，但计入余额合计</td></tr>
+        <tr><td>已销户 11 个账户</td><td class="num dim">—</td><td>不计入在用结构</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint"><b>算式</b>：授信 50,000 + 40,000 + 130,000 + 50,000 + 135,000 + 9,000 + 10,000 = <b>424,000</b>；已用 35,611 + 20,611 + 0 + 22,105 + 127,190 + 0 + 192 = <b>205,709</b>；205,709 ÷ 424,000 = <b>48.52%</b>。<b>只取有授信额度的人民币账户</b>；外币与授信为 0 的账户分子分母都不进。</p>
+    <p class="hint" style="padding-bottom:10px">↓ 下面三栏可点开看逐笔明细。</p>
+  </div>
+
+  <div class="card">
+    <h2><i class="dot"></i>新增贷款金额（万元）</h2>
+    <p class="hint">按<b>发放年份</b>统计当年新借金额，已结清贷款同样计入（看的是"那年借了多少"，不是"现在还欠多少"）。<b>循环授信只有额度、无发放金额，不计入本图</b>。</p>
+    <div style="padding:0 10px 6px">
+      <svg viewBox="0 0 900 280" width="100%" height="auto" role="img" aria-label="新增贷款金额按年分布">
+        <defs><linearGradient id="fillT" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2f7be8" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="#2f7be8" stop-opacity="0.03"/>
+        </linearGradient></defs>
+        <g stroke="#e3e9f2" stroke-width="1">
+          <line x1="60" y1="220" x2="860" y2="220"/>
+          <line x1="60" y1="180" x2="860" y2="180" stroke-dasharray="4 4"/>
+          <line x1="60" y1="140" x2="860" y2="140" stroke-dasharray="4 4"/>
+          <line x1="60" y1="100" x2="860" y2="100" stroke-dasharray="4 4"/>
+          <line x1="60" y1="60"  x2="860" y2="60"  stroke-dasharray="4 4"/>
+          <line x1="60" y1="20"  x2="860" y2="20"  stroke-dasharray="4 4"/>
+        </g>
+        <g font-size="11" fill="#8a9aab" text-anchor="end">
+          <text x="52" y="224">0</text><text x="52" y="184">22</text><text x="52" y="144">44</text>
+          <text x="52" y="104">66</text><text x="52" y="64">88</text><text x="52" y="24">110</text>
+        </g>
+        <path d="M60,43.6 L220,220 L380,216.4 L540,220 L700,220 L860,49.6 L860,220 Z" fill="url(#fillT)"/>
+        <path d="M60,43.6 L220,220 L380,216.4 L540,220 L700,220 L860,49.6"
+              fill="none" stroke="#2f7be8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+        <g fill="#2f7be8">
+          <circle cx="60" cy="43.6" r="4"/><circle cx="380" cy="216.4" r="4"/><circle cx="860" cy="49.6" r="4"/>
+        </g>
+        <g font-size="12" font-weight="700" fill="#14428f" text-anchor="middle">
+          <text x="60" y="33">97.0</text><text x="380" y="206">2.0</text><text x="852" y="39">93.7</text>
+        </g>
+        <g font-size="11" fill="#9aa7b8" text-anchor="middle">
+          <text x="220" y="233">0</text><text x="540" y="233">0</text><text x="700" y="233">0</text>
+        </g>
+        <g font-size="11" fill="#67788c" text-anchor="end">
+          <text x="66" y="254" transform="rotate(-30 66 254)">2021</text>
+          <text x="226" y="254" transform="rotate(-30 226 254)">2022</text>
+          <text x="386" y="254" transform="rotate(-30 386 254)">2023</text>
+          <text x="546" y="254" transform="rotate(-30 546 254)">2024</text>
+          <text x="706" y="254" transform="rotate(-30 706 254)">2025</text>
+          <text x="866" y="254" transform="rotate(-30 866 254)">2026</text>
+        </g>
+      </svg>
+    </div>
+    <p class="hint"><b>看得出什么</b>：2021 年借 97.0 万（农商行），中间四年几乎无新借；<b>2026 年重新借入 93.7 万</b>（农商行 47.9 + 平安银行 30.8 + 平安消费金融 15.0）。前后两波大额借款隔了四年，这个节奏变化值得问一句：中间为什么停、现在为什么又开始。</p>
+    <p class="note">口径：<b>循环授信类</b>只登记额度、无发放金额，<b>不计入本图</b>，否则会与发放额重复计算。曲线为 0 的年份表示当年无新发放贷款，不是缺数据。</p>
+  </div>
+
+  <details class="card drill">
+    <summary><i class="dot"></i><span>贷款详情 · 未结清 5 笔</span></summary>
+    <div class="inner">
+    <div class="tscroll"><table>
+      <thead><tr><th>#</th><th>管理机构</th><th>类型</th><th class="num">发放/授信额</th><th class="num">余额</th><th class="num">截至月</th><th>到期 / 有效</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>深圳农村商业银行</td><td>其他</td><td class="num">970,000</td><td class="num">423,435</td><td class="num">2026-09</td><td>2031-02</td><td class="mid">正常，近 5 年内 1 个月逾期</td></tr>
+        <tr><td>2</td><td>深圳农村商业银行</td><td>个人经营性贷款</td><td class="num">479,000</td><td class="num">468,941</td><td class="num">2026-09</td><td>2029-06</td><td class="ok">正常</td></tr>
+        <tr><td>3</td><td>平安银行</td><td>个人汽车消费贷款</td><td class="num">308,000</td><td class="num">293,075</td><td class="num">2026-09</td><td>2029-07</td><td class="ok">正常</td></tr>
+        <tr><td>4</td><td>马上消费金融</td><td>其他个人消费贷款</td><td class="num">20,000</td><td class="num dim">0</td><td class="num">2026-09</td><td>2028-06</td><td class="ok">正常（余额为 0，未销户）</td></tr>
+        <tr><td>5</td><td>平安消费金融</td><td>其他个人消费贷款</td><td class="num">150,000</td><td class="num">150,000</td><td class="num">2026-09</td><td>2031-09</td><td class="ok">正常</td></tr>
+        <tr class="total"><td colspan="3">合计 5 笔</td><td class="num">1,927,000</td><td class="num">1,335,451</td><td colspan="3"></td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint"><b>算式</b>：423,435 + 468,941 + 293,075 + 0 + 150,000 = <b>1,335,451 元</b>。第 4 笔余额为 0 但仍计 5 笔。<b>截至月份一致（2026-09）</b>才可直接相加；若不同须分行列示。</p>
+    </div>
+  </details>
+
+  <details class="card drill">
+    <summary><i class="dot"></i><span>信用卡详情 · 19 个账户（在用 8、销户 11）</span></summary>
+    <div class="inner">
+    <div class="tscroll"><table>
+      <thead><tr><th>#</th><th>发卡机构</th><th>币种</th><th>尾号</th><th class="num">授信额度</th><th class="num">已用/余额</th><th class="num">使用率</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>中国工商银行</td><td>人民币</td><td class="dim">—</td><td class="num">50,000</td><td class="num">35,611</td><td class="num mid">71.22%</td><td class="ok">正常</td></tr>
+        <tr><td>2</td><td>中国工商银行</td><td>美元</td><td class="dim">—</td><td class="num">6,693</td><td class="num">0</td><td class="num dim">不并入</td><td class="ok">正常（外币）</td></tr>
+        <tr><td>3</td><td>中国光大银行</td><td>人民币</td><td class="dim">—</td><td class="num">40,000</td><td class="num">20,611</td><td class="num mid">51.53%</td><td class="ok">正常</td></tr>
+        <tr><td>4</td><td>中国民生银行</td><td>人民币</td><td class="dim">—</td><td class="num">130,000</td><td class="num">0</td><td class="num">0%</td><td class="ok">正常</td></tr>
+        <tr><td>5</td><td>中信银行</td><td>人民币</td><td class="dim">—</td><td class="num">50,000</td><td class="num">22,105</td><td class="num mid">44.21%</td><td class="ok">正常</td></tr>
+        <tr><td>6</td><td>兴业银行</td><td>人民币</td><td class="dim">—</td><td class="num">135,000</td><td class="num">127,190</td><td class="num hi">94.21%</td><td class="ok">正常</td></tr>
+        <tr><td>7</td><td>平安银行</td><td>人民币</td><td class="dim">—</td><td class="num">9,000</td><td class="num">0</td><td class="num">0%</td><td class="ok">正常</td></tr>
+        <tr><td>8</td><td>深圳农村商业银行</td><td>人民币</td><td class="dim">—</td><td class="num">10,000</td><td class="num">192</td><td class="num">1.92%</td><td class="ok">正常</td></tr>
+        <tr class="total"><td colspan="4">合计（人民币 7 张）</td><td class="num">424,000</td><td class="num">205,709</td><td class="num">48.52%</td><td></td></tr>
+        <tr><td>9–19</td><td colspan="7" class="dim">广发、农业、工商、徽商、交通、浦发等 11 张已销户账户，授信与已用均为 0，<b>不计入在用结构</b></td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">外币账户额度单列、<b>不并入人民币合计与使用率</b>；销户卡单列，不用于判断用卡结构。本户无大额专项分期。</p>
+    </div>
+  </details>
+
+    <details class="card drill">
+    <summary><i class="dot o"></i><span>查询详情 · 近 6 月为主窗口</span></summary>
+    <div class="inner">
+
+    <div class="tscroll"><table>
+      <thead><tr><th>窗口</th><th class="num">审批类合计</th><th class="num">贷款审批</th><th class="num">信用卡审批</th><th class="num">担保资格审查</th><th class="num">机构数</th><th class="num">本人查询</th><th>状态</th></tr></thead>
+      <tbody>
+                <tr><td>近 7 天</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="dim">报告未覆盖</td></tr>
+        <tr><td>近 1 月</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="num dim">--</td><td class="dim">报告未覆盖</td></tr>
+        <tr><td>近 2 月</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="ok">已覆盖</td></tr>
+        <tr><td>近 3 月</td><td class="num">2</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">2</td><td class="num">0</td><td class="ok">已覆盖</td></tr>
+        <tr style="background:#fff7ef"><td><b>近 6 月</b></td><td class="num mid">5</td><td class="num">2</td><td class="num">0</td><td class="num">3</td><td class="num">3</td><td class="num">2</td><td class="ok">已覆盖（主窗口）</td></tr>
+        <tr><td>近 1 年</td><td class="num">7</td><td class="num">3</td><td class="num">0</td><td class="num">4</td><td class="num">4</td><td class="num">2</td><td class="ok">已覆盖</td></tr>
+        <tr><td>近 2 年</td><td class="num mid">14</td><td class="num">4</td><td class="num">0</td><td class="num">10</td><td class="num">6</td><td class="num">5</td><td class="ok">已覆盖</td></tr>
+      
+      </tbody>
+    </table></div>
+    <p class="hint">口径：合计只计贷款审批、信用卡审批、担保资格审查；本人查询单列；贷后管理（55 条）与「法人代表等资信审查」（1 条）不计入。窗口按分析日 2026-12-02 自然月回退，起点当天不计、截止日计入；机构数按完整机构名去重。近 7 天、近 1 月窗口起点晚于报告日 2026-10-21，故标未覆盖，<b>不能当 0</b>。</p>
+    <p class="note">出现「近半年很干净、近一年明显密集」时，<b>必须单独点出这个反差</b>——集中申贷常发生在半年以前，只看近半年会完全看不到。本例近 2 年 14 次、近 1 年 7 次，节奏平稳，无此反差。</p>
+    <details class="inline">
+      <summary>展开逐条明细 · 机构 70 条（审批类 14 条）+ 本人 6 条</summary>
+
+    
+    
+    <div class="tscroll"><table>
+      <thead><tr><th class="num">#</th><th>查询日期</th><th>查询机构</th><th>查询原因</th><th>关联放款（推定）</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>2026-10-10</td><td>平安融易（江苏）融资担保</td><td>担保资格审查</td><td class="dim">—</td></tr>
+        <tr><td class="num">2</td><td>2026-09-29</td><td>平安消费金融</td><td>贷款审批</td><td class="mid">15 万（推定）</td></tr>
+        <tr><td class="num">3</td><td>2026-07-21</td><td>平安融易（江苏）融资担保</td><td>担保资格审查</td><td class="dim">—</td></tr>
+        <tr><td class="num">4</td><td>2026-06-02</td><td>深圳农村商业银行</td><td>贷款审批</td><td class="mid">47.90 万（推定）</td></tr>
+        <tr><td class="num">5</td><td>2026-06-02</td><td>深圳农村商业银行</td><td>担保资格审查</td><td class="dim">—</td></tr>
+        <tr><td class="num">6</td><td>2026-05-30</td><td>平安银行</td><td>贷款审批</td><td class="mid">30.80 万（推定）</td></tr>
+        <tr><td class="num">7–16</td><td colspan="4" class="dim">其余 10 条审批类查询（2024-09 至 2025-12）：担保资格审查 8 条、贷款审批 1 条、法人代表等资信审查 1 条</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">「关联放款」为<b>推定</b>：依据同机构在审批后同日或次月出现放款记录，征信本身不记载放款事实，仅作核查线索。机构名不一致时<b>不许硬对应</b>。</p>
+    </details>
+    </div>
+  </details>
+
+  
+
+  <div class="card">
+    <h2><i class="dot g"></i>必须人核 / 还缺什么</h2>
+    <div class="alerts">
+      <div class="alert"><span class="chip r">人核</span><p>对外担保 479,000 元（对应贷款余额 465,588）：担保合同、被担保方经营与还款状况、是否已发生代偿、担保期限。</p></div>
+      <div class="alert"><span class="chip r">人核</span><p>兴业信用卡使用率 94.21%：是否已用满、有无分期或最低还款、近期是否新增消费。</p></div>
+      <div class="alert"><span class="chip w">人核</span><p>购房贷款那 1 个月逾期：发生月份、结清或正常还款凭证、当前还款状态。</p></div>
+      <div class="alert"><span class="chip w">人核</span><p>经营性贷款 468,941 元（占余额 35.1%）：经营主体、用途凭证，与营业执照及经营流水是否对应。</p></div>
+      <div class="alert"><span class="chip q">待补</span><p>近 12 个月银行流水（含工资/经营入账，银行盖章版，含表头与期末余额）。</p></div>
+      <div class="alert"><span class="chip q">待补</span><p>若借款主体为公司，补该主体金融信用报告，并说明本人在其中的身份。</p></div>
+      <div class="alert"><span class="chip q">待补</span><p>报告已 41 天，若用于近期多头判断，请重打征信（近 7 天 / 近 1 月窗口当前未覆盖）。</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><i class="dot o"></i>风险与核对提示</h2>
+    <div class="alerts">
+      <div class="alert">
+        <span class="chip r">需说明</span>
+        <p>对外担保 <b>1 笔、479,000 元</b>，对应贷款余额 465,588 元，被担保方「示例市永信机电五金（虚构）」，身份<b>保证人</b>。
+          <span class="why">依据：相关还款责任信息。是否已发生代偿、担保期限均未见。</span></p>
+      </div>
+      <div class="alert">
+        <span class="chip w">需说明</span>
+        <p>单卡使用率 <b>94.21%</b>（兴业银行 127,190 / 135,000），触发 &gt;90% 红色提示；整户人民币使用率 48.52%。
+          <span class="why">依据：信用卡使用率一节。同卡行存在共享额度可能，单卡高不代表整户高。</span></p>
+      </div>
+      <div class="alert">
+        <span class="chip w">需说明</span>
+        <p>历史逾期 <b>1 户</b>（购房贷款，近 5 年内 1 个月），截至 2026-09 当前无逾期。
+          <span class="why">依据：首页「发生过逾期」购房贷款 1；90 天以上逾期栏为 <code>--</code>。需补结清或正常还款凭证。</span></p>
+      </div>
+      <div class="alert">
+        <span class="chip w">需说明</span>
+        <p>报告打印于 2026-10-21，距分析日 <b>41 天</b>；近 7 天与近 1 月查询窗口报告未覆盖。
+          <span class="why">依据：查询统计表中该两个窗口显示 <code>--</code>。<b>未覆盖不等于 0 次</b>。若用于近期多头判断，请重打征信。</span></p>
+      </div>
+      <div class="alert">
+        <span class="chip q">待核</span>
+        <p>贷款 5 笔中 1 笔余额为 0（马上消费金融 20,000 / 0），仍计入未结清笔数。
+          <span class="why">依据：首页未结清 5 笔；有余额的实际为 4 笔，合计 1,335,451 元。</span></p>
+      </div>
+      <div class="alert">
+        <span class="chip g">正常</span>
+        <p>本人贷款 5 笔余额合计 1,335,451 元，笔数与首页未结清 5 笔相符。</p>
+      </div>
+      <div class="alert">
+        <span class="chip g">正常</span>
+        <p>信用卡未销户 8 户，与首页「未结清/未销户 8」相符；美元账户额度单列，未并入。</p>
+      </div>
+      <div class="alert">
+        <span class="chip g">正常</span>
+        <p>90 天以上逾期栏为 <code>--</code>；无被追偿、无呆账记载。</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <b>板块顺序</b>：关键数 → 贷款结构 → 信用卡使用率 → 新增贷款金额 → 逐笔明细（可展开）→ 查询统计 → 必须人核 → 风险与核对提示。<b>数据在前、清单在中、结论在后</b>。<br>
+    <b>读取方式</b>：电子版 PDF（文字层完整），逐页提取原文后逐笔核对，所有合计均给出算式。<br>
+    <b>口径说明</b>：金额单位元；`--` 为报告原符号（未列示），与 0 严格区分；<b>总负债 = 未结清贷款余额 + 信用卡已用额度</b>，不含外币账户、不含对外担保（担保属或有负债，与自借分开列示）；贷款<b>不算使用率</b>，按担保/放款机构与消费性/经营性两个维度分别汇总且不交叉相加；信用卡使用率<b>只取有授信额度的人民币账户</b>，外币账户、授信为 0 的账户、大额专项分期均不计入使用率（后两者计入余额合计）；循环授信只有额度、无发放金额，不计入"新增贷款金额"图。<br>
+    <b>本报告不做</b>：不给授信结论、不给风险等级评分、不给融资与债务优化建议、不认定报告真伪。
+  </footer>
+
+</div>
+<script>addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));</script>
+</body>
+</html>
